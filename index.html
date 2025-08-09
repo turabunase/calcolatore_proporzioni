@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calcolatore Proporzioni</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1976d2">
+<style>
+    body { font-family: Arial, sans-serif; padding: 20px; max-width: 400px; margin: auto; }
+    label { display: block; margin-top: 15px; }
+    select, input, button { width: 100%; padding: 8px; margin-top: 5px; font-size: 16px; }
+    button { background-color: #1976d2; color: white; border: none; cursor: pointer; margin-top: 20px; }
+    button:hover { background-color: #145ca1; }
+    #result { margin-top: 20px; font-weight: bold; font-size: 18px; }
+</style>
+</head>
+<body>
+<h2>Calcolatore Proporzioni</h2>
+<label for="ratio">Scegli proporzione:</label>
+<select id="ratio">
+    <option value="2:3">2:3</option>
+    <option value="3:4">3:4</option>
+    <option value="4:5">4:5</option>
+    <option value="16:9">16:9</option>
+    <option value="1:1">1:1</option>
+</select>
+<label for="sideType">Lato inserito:</label>
+<select id="sideType">
+    <option value="long">Lato lungo</option>
+    <option value="short">Lato corto</option>
+</select>
+<label for="sideValue">Valore in pixel:</label>
+<input type="number" id="sideValue" placeholder="Inserisci valore in px">
+<button onclick="calculate()">Calcola</button>
+<div id="result"></div>
+<script>
+function calculate() {
+    const ratioStr = document.getElementById('ratio').value;
+    const sideType = document.getElementById('sideType').value;
+    let sideValue = parseInt(document.getElementById('sideValue').value);
+    const resultDiv = document.getElementById('result');
+
+    if (isNaN(sideValue) || sideValue <= 0) {
+        resultDiv.textContent = "Inserisci un valore valido!";
+        return;
+    }
+
+    let [wRatio, hRatio] = ratioStr.split(':').map(Number);
+    if (wRatio < hRatio) [wRatio, hRatio] = [hRatio, wRatio];
+
+    let longSide, shortSide;
+    if (sideType === "long") {
+        longSide = Math.min(sideValue, 1200);
+        shortSide = Math.round(longSide * (hRatio / wRatio));
+    } else {
+        shortSide = sideValue;
+        longSide = Math.round(shortSide * (wRatio / hRatio));
+        if (longSide > 1200) {
+            longSide = 1200;
+            shortSide = Math.round(longSide * (hRatio / wRatio));
+        }
+    }
+    resultDiv.textContent = `Lato lungo: ${longSide}px | Lato corto: ${shortSide}px`;
+}
+
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('service-worker.js')
+    .then(() => console.log('Service Worker registrato'))
+    .catch(err => console.error('Errore SW:', err));
+}
+</script>
+</body>
+</html>
